@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EdGion | The Future of Structured Learning</title>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- 1. VARIABLES & RESET --- */
+        :root {
+            --bg-color: #000000;
+            --text-main: #ffffff;
+            --text-muted: #888888;
+            --accent-green: #22c55e;
+            --accent-glow: rgba(34, 197, 94, 0.3);
+            --font-main: 'Inter', sans-serif;
+            --nav-inactive: rgba(255, 255, 255, 0.2);
+            --transition-speed: 0.8s;
+            --ease: cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: var(--font-main);
+            overflow: hidden; /* Hide standard scrollbar */
+        }
+
+        /* --- 2. SCROLL CONTAINER --- */
+        .snap-container {
+            height: 100vh;
+            width: 100vw;
+            overflow-y: scroll;
+            scroll-snap-type: y mandatory;
+            scroll-behavior: smooth;
+            /* Hide scrollbars */
+            scrollbar-width: none; 
+            -ms-overflow-style: none;
+        }
+        
+        .snap-container::-webkit-scrollbar { 
+            display: none; 
+        }
+
+        /* --- 3. SECTIONS (SLIDES) --- */
+        section {
+            height: 100vh;
+            width: 100%;
+            scroll-snap-align: start;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            padding: 2rem;
+            text-align: center;
+            /* Subtle vignette for premium feel */
+            background: radial-gradient(circle at center, #0a0a0a 0%, #000000 85%);
+            overflow: hidden;
+        }
+
+        /* --- 4. TYPOGRAPHY & COMPONENTS --- */
+        
+        /* Eyebrow Label */
+        .label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+            display: block;
+        }
+
+        /* Headings */
+        h1, h2 {
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            color: var(--text-main);
+            letter-spacing: -0.02em;
+        }
+        
+        h1 { font-size: clamp(3rem, 8vw, 6rem); }
+        h2 { font-size: clamp(2rem, 5vw, 3.5rem); }
+
+        /* Subtext */
+        p.subtext {
+            font-size: clamp(1rem, 2vw, 1.25rem);
+            color: var(--text-muted);
+            line-height: 1.6;
+            max-width: 700px;
+            font-weight: 300;
+        }
+
+        /* List Styling (for features) */
+        ul.feature-list {
+            list-style: none;
+            margin-top: 1.5rem;
+            text-align: left;
+            display: inline-block;
+        }
+
+        ul.feature-list li {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            margin-bottom: 0.8rem;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+        ul.feature-list li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 10px;
+            width: 6px;
+            height: 6px;
+            background-color: var(--accent-green);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--accent-green);
+        }
+
+        /* The EdGion Logo (CSS Only) */
+        .brand-logo {
+            font-size: clamp(4rem, 12vw, 8rem);
+            font-weight: 900;
+            background: linear-gradient(180deg, #86efac 0%, var(--accent-green) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 30px var(--accent-glow));
+            margin-bottom: 0.5rem;
+            letter-spacing: -3px;
+        }
+
+        /* Primary Button */
+        .btn-primary {
+            display: inline-block;
+            margin-top: 2.5rem;
+            padding: 16px 40px;
+            font-size: 1rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent-green);
+            border: 1px solid var(--accent-green);
+            background: transparent;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-green);
+            color: #000;
+            box-shadow: 0 0 30px var(--accent-glow);
+        }
+
+        /* --- 5. ANIMATIONS --- */
+        
+        /* Base Reveal State */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity var(--transition-speed) var(--ease), transform var(--transition-speed) var(--ease);
+        }
+
+        /* Active State (Triggered by JS) */
+        section.active .reveal {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Stagger Delays */
+        .delay-1 { transition-delay: 0.1s; }
+        .delay-2 { transition-delay: 0.2s; }
+        .delay-3 { transition-delay: 0.3s; }
+        .delay-4 { transition-delay: 0.4s; }
+        .delay-5 { transition-delay: 0.5s; }
+
+        /* Bouncing Arrow */
+        .arrow-wrapper {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            z-index: 10;
+            opacity: 0;
+            animation: fadeIn 1s ease forwards 1.5s; /* Delayed appearance */
+        }
+
+        @keyframes fadeIn { to { opacity: 1; } }
+
+        .arrow-text {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--accent-green);
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .arrow-icon {
+            width: 24px;
+            height: 24px;
+            stroke: var(--accent-green);
+            filter: drop-shadow(0 0 5px var(--accent-green));
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+
+        /* --- 6. NAVIGATION DOTS --- */
+        .nav-dots {
+            position: fixed;
+            left: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            z-index: 100;
+            /* Max height to ensure it fits on smaller screens with many slides */
+            max-height: 80vh; 
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--nav-inactive);
+            cursor: pointer;
+            transition: all 0.3s var(--ease);
+            position: relative;
+        }
+
+        /* Hover Area extender */
+        .dot::before {
+            content: '';
+            position: absolute;
+            top: -5px; bottom: -5px; left: -5px; right: -5px;
+        }
+
+        .dot.active {
+            width: 14px;
+            height: 14px;
+            border-radius: 2px; /* Square */
+            background-color: var(--accent-green);
+            box-shadow: 0 0 10px var(--accent-green);
+            transform: translateX(-3px); /* Center align visual correction */
+        }
+
+        .dot:hover {
+            background-color: rgba(255, 255, 255, 0.5);
+        }
+        
+        .dot.active:hover {
+            background-color: var(--accent-green);
+        }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 768px) {
+            .nav-dots { left: 15px; gap: 12px; }
+            .dot { width: 6px; height: 6px; }
+            .dot.active { width: 10px; height: 10px; }
+            h2 { font-size: 1.8rem; }
+            section { padding: 1.5rem; }
+            ul.feature-list li { font-size: 1rem; }
+        }
+
+
+
+
+        /* --- ANIMATED UNDERLINE STYLES --- */
+.underline-anim {
+    position: relative;
+    display: inline-block;
+    color: #fff; /* Ensure text remains white */
+}
+
+.underline-anim::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 2px; /* Position slightly under text */
+    width: 0;    /* Start hidden (0 width) */
+    height: 3px; /* Thickness of line */
+    background-color: var(--accent-green);
+    box-shadow: 0 0 12px var(--accent-glow);
+    transition: width 1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Trigger: Expand to 100% width when section is active */
+section.active .underline-anim::after {
+    width: 100%;
+}
+
+/* Staggered delays for the underlines so they don't all happen at once */
+section.active .underline-anim::after { transition-delay: 0.2s; }
+section.active .underline-anim.delay-1::after { transition-delay: 0.5s; }
+section.active .underline-anim.delay-2::after { transition-delay: 0.8s; }
+
+
+
+    </style>
+</head>
+<body>
+
+    <!-- NAV CONTAINER (Dots injected via JS) -->
+    <nav class="nav-dots" id="nav-dots"></nav>
+
+    <!-- SCROLL CONTAINER -->
+    <main class="snap-container" id="scroller">
+
+        <!-- SLIDE 1: HERO -->
+        <section id="slide-1">
+            <div class="reveal">
+                <span class="label">Welcome to</span>
+                <h1 class="brand-logo">EdGion</h1>
+                <p class="subtext" style="color: #fff; letter-spacing: 1px;">Master Your Syllabus Smarter</p>
+            </div>
+            <div class="arrow-wrapper" onclick="scrollToIndex(1)">
+                <span class="arrow-text">View More</span>
+                <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10L12 15L17 10"></path></svg>
+            </div>
+        </section>
+
+        <!-- SLIDE 2: HUMAN FIRST -->
+        <section>
+            <span class="label reveal">Human First</span>
+            <h2 class="reveal delay-1">Education isn’t broken.<br><span style="color: #555">The system around it is.</span></h2>
+            <p class="subtext reveal delay-2">Students aren’t confused because they can’t learn.<br>They’re overwhelmed because everything is scattered.</p>
+        </section>
+
+        <!-- SLIDE 3: STUDENT REALITY -->
+        <section>
+            <h2 class="reveal">Too Many Apps. Too Many Notes.<br><span style="color: var(--text-muted)">No Structure.</span></h2>
+            <div style="margin-top: 1rem;">
+                <p class="subtext reveal delay-1">PDFs in one place.</p>
+                <p class="subtext reveal delay-2">Assignments in another.</p>
+                <p class="subtext reveal delay-3">Doubts somewhere else.</p>
+                <p class="subtext reveal delay-4" style="color: var(--accent-green); font-weight: 500;">Progress nowhere.</p>
+            </div>
+        </section>
+
+        <!-- SLIDE 4: TEACHER STRUGGLE -->
+        <section>
+            <h2 class="reveal">Teaching Shouldn’t<br>Feel Fragmented.</h2>
+            <div style="margin-top: 1rem;">
+                <p class="subtext reveal delay-1">Manual checking.</p>
+                <p class="subtext reveal delay-2">Scattered resources.</p>
+                <p class="subtext reveal delay-3">No centralized system.</p>
+                <p class="subtext reveal delay-4">No real analytics.</p>
+            </div>
+        </section>
+
+        
+        <!-- SLIDE 5: THE SHIFT -->
+<section>
+    <h2 class="reveal" style="line-height: 1.6;">
+        What if learning was<br>
+        <span class="underline-anim">unified</span>,<br>
+        <span class="underline-anim delay-1">intelligent</span>,<br>
+        and <span class="underline-anim delay-2">structured</span>?
+    </h2>
+</section>
+
+        <!-- SLIDE 6: INTRO TO EDGION -->
+        <section>
+            <h2 class="reveal">Meet <span style="color: var(--accent-green)">EdGion</span>.</h2>
+            <p class="subtext reveal delay-1">One unified academic ecosystem.</p>
+        </section>
+
+        <!-- SLIDE 7: LMS LAYER -->
+        <section>
+            <h2 class="reveal">Structured Learning,<br>Built In.</h2>
+            <ul class="feature-list reveal delay-1">
+                <li>Chapter-based modules</li>
+                <li class="delay-1">Assignments & tests</li>
+                <li class="delay-2">Progress tracking</li>
+                <li class="delay-3">Organized course flow</li>
+            </ul>
+        </section>
+
+        <!-- SLIDE 8: AI LAYER -->
+        <section>
+            <h2 class="reveal">AI That Actually Helps.</h2>
+            <ul class="feature-list reveal delay-1">
+                <li>Instant doubt solving</li>
+                <li class="delay-1">Concept explanations</li>
+                <li class="delay-2">Smart revision suggestions</li>
+                <li class="delay-3">Personalized guidance</li>
+            </ul>
+        </section>
+
+        <!-- SLIDE 9: ARM -->
+        <section>
+            <h2 class="reveal">Academic Resource<br>Management.</h2>
+            <p class="subtext reveal delay-1">Notes. Materials. Faculty uploads.</p>
+            <p class="subtext reveal delay-2">Centralized. Structured. Accessible.</p>
+        </section>
+
+        <!-- SLIDE 10: ANALYTICS -->
+        <section>
+            <h2 class="reveal">Clarity Through Data.</h2>
+            <ul class="feature-list reveal delay-1">
+                <li>Weak area detection</li>
+                <li class="delay-1">Performance heatmaps</li>
+                <li class="delay-2">Growth tracking</li>
+                <li class="delay-3">Smart insights</li>
+            </ul>
+        </section>
+
+        <!-- SLIDE 11: FOR SCHOOLS -->
+        <section>
+            <span class="label reveal">For Institutions</span>
+            <h2 class="reveal delay-1">Built for Schools.</h2>
+            <p class="subtext reveal delay-2">Custom branding.<br>Admin dashboards.<br>Full control.</p>
+        </section>
+
+        <!-- SLIDE 12: FOR TEACHERS -->
+        <section>
+            <span class="label reveal">For Educators</span>
+            <h2 class="reveal delay-1">Empowering Educators.</h2>
+            <p class="subtext reveal delay-2">Upload once.<br>Organize instantly.<br>Track performance easily.</p>
+        </section>
+
+        <!-- SLIDE 13: FOR STUDENTS -->
+        <section>
+            <span class="label reveal">For Students</span>
+            <h2 class="reveal delay-1">Everything In One Place.</h2>
+            <div style="margin-top: 1rem;">
+                <p class="subtext reveal delay-2">Learn. Practice.</p>
+                <p class="subtext reveal delay-3">Revise. Track.</p>
+                <p class="subtext reveal delay-4" style="color: var(--accent-green);">All unified.</p>
+            </div>
+        </section>
+
+        <!-- SLIDE 14: SECURITY -->
+        <section>
+            <h2 class="reveal">Private. Secure.<br>Academic First.</h2>
+            <p class="subtext reveal delay-1">Structured access.<br>Protected data.<br>Controlled ecosystem.</p>
+        </section>
+
+        <!-- SLIDE 15: PHILOSOPHY -->
+        <section>
+            <h2 class="reveal" style="max-width: 800px;">We don’t just build tools.<br>We build <span style="color: var(--accent-green)">academic leverage</span>.</h2>
+        </section>
+
+        <!-- SLIDE 16: LONG TERM VISION -->
+        <section>
+            <h2 class="reveal">The Future of<br>Structured Learning.</h2>
+            <p class="subtext reveal delay-1">AI-native education.<br>Personalized pathways.<br>Global accessibility.</p>
+        </section>
+
+        <!-- SLIDE 17: ROADMAP -->
+        <section>
+            <h2 class="reveal">Where We’re Going.</h2>
+            <ul class="feature-list reveal delay-1">
+                <li>Beta launch</li>
+                <li class="delay-1">Institutional onboarding</li>
+                <li class="delay-2">Deep AI personalization</li>
+                <li class="delay-3">National expansion</li>
+            </ul>
+        </section>
+
+        <!-- SLIDE 18: COMMUNITY -->
+        <section>
+            <h2 class="reveal">A Movement,<br>Not Just a Platform.</h2>
+            <p class="subtext reveal delay-1">Students. Teachers. Institutions.<br><span style="color: var(--accent-green)">Growing together.</span></p>
+        </section>
+
+        <!-- SLIDE 19: BUILDER ENERGY -->
+        <section>
+            <h2 class="reveal" style="font-weight: 300;">Built with <strong style="font-weight: 800">precision</strong>.<br>Designed with <strong style="font-weight: 800; color: var(--accent-green);">intent</strong>.</h2>
+        </section>
+
+        <!-- SLIDE 20: FINAL CTA -->
+        <section>
+            <h2 class="reveal">The Future of<br>Structured Learning<br>Starts Here.</h2>
+            <div class="reveal delay-2">
+                <a href="https://edgion.in" class="btn-primary">Explore EdGion</a>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const scroller = document.getElementById('scroller');
+            const sections = document.querySelectorAll('section');
+            const navContainer = document.getElementById('nav-dots');
+
+            // --- 1. DYNAMIC NAVIGATION GENERATION ---
+            // Automatically creates a dot for every section found in HTML
+            sections.forEach((section, index) => {
+                const dot = document.createElement('div');
+                dot.classList.add('dot');
+                dot.setAttribute('aria-label', `Navigate to slide ${index + 1}`);
+                
+                // Add click listener
+                dot.addEventListener('click', () => {
+                    section.scrollIntoView({ behavior: 'smooth' });
+                });
+
+                navContainer.appendChild(dot);
+            });
+
+            const dots = document.querySelectorAll('.dot');
+
+            // --- 2. INTERSECTION OBSERVER (SCROLL SPY) ---
+            // Triggers animations and updates nav dots when slides enter viewport
+            const observerOptions = {
+                root: scroller,
+                threshold: 0.5 // Trigger when 50% of the slide is visible
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        // Find index of the visible section
+                        // Convert NodeList to Array to find index
+                        const sectionIndex = Array.from(sections).indexOf(entry.target);
+
+                        // 1. Activate Section (Triggers CSS Animations)
+                        sections.forEach(sec => sec.classList.remove('active'));
+                        entry.target.classList.add('active');
+
+                        // 2. Activate Dot
+                        dots.forEach(d => d.classList.remove('active'));
+                        if (dots[sectionIndex]) {
+                            dots[sectionIndex].classList.add('active');
+                        }
+                    }
+                });
+            }, observerOptions);
+
+            // Start observing all sections
+            sections.forEach(section => {
+                observer.observe(section);
+            });
+        });
+
+        // Helper for the Hero Arrow
+        function scrollToIndex(index) {
+            const sections = document.querySelectorAll('section');
+            if (sections[index]) {
+                sections[index].scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+    </script>
+</body>
+</html>
